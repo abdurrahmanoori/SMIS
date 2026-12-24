@@ -25,7 +25,8 @@ namespace SMIS.Infrastructure.Server.Extensions
         {
             services.AddDbContext<AppDbContext>((serviceProvider, options) =>
             {
-                var connectionString = configuration.GetConnectionString("DefaultConnection") ?? string.Empty;
+                var connectionString = AzureSqlConnectionString.Configure(
+                    configuration.GetConnectionString("DefaultConnection") ?? string.Empty);
 
                 var interceptor = serviceProvider.GetRequiredService<AuditInterceptor>();
                 var pkEntityInterceptor = serviceProvider.GetRequiredService<EntityPKInterceptor>();

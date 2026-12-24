@@ -30,6 +30,7 @@ public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
             .SetBasePath(apiProjectPath)
             .AddJsonFile("appsettings.json")
             .AddJsonFile($"appsettings.{environment}.json", optional: true)
+            .AddEnvironmentVariables()
             .Build();
 
         var connectionString = configuration.GetConnectionString("DefaultConnection")
@@ -37,7 +38,7 @@ public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
                                    $"Connection string 'DefaultConnection' not found in appsettings.{environment}.json");
 
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
-        optionsBuilder.UseSqlServer(connectionString);
+        optionsBuilder.UseSqlServer(AzureSqlConnectionString.Configure(connectionString));
 
         // ICurrentUser is not available at design-time; null is safe here
         // since EF tooling only uses the DbContext for schema/migration purposes.
