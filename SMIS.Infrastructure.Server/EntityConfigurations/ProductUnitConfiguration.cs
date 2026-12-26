@@ -36,7 +36,7 @@ namespace SMIS.Infrastructure.Server.EntityConfigurations
 
             builder.Property(pu => pu.BaseUnitQuantity)
                 .IsRequired()
-                .HasColumnType("decimal(18,2)");
+                .HasPrecision(18, 2);
 
             builder.Property(pu => pu.ProductName)
                 .HasMaxLength(200);

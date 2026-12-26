@@ -35,7 +35,7 @@ namespace SMIS.Infrastructure.Server.EntityConfigurations
             builder.HasIndex(c => new { c.ShopId, c.Name })
                 .IsUnique()
                 .HasDatabaseName("UX_Category_ShopId_Name")
-                .HasFilter("[IsDeleted] = 0");
+                .HasFilter("NOT \"IsDeleted\"");
 
             builder.HasOne(c => c.Shop)
                 .WithMany()

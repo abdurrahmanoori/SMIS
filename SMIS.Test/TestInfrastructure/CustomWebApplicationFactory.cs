@@ -36,7 +36,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
         {
             // Remove the production provider and its options callback before
             // registering SQLite. Leaving the callback behind registers both
-            // SQL Server and SQLite in the same EF service provider.
+            // PostgreSQL and SQLite in the same EF service provider.
             services.RemoveAll<AppDbContext>();
             services.RemoveAll<DbContextOptions<AppDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();

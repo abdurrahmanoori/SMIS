@@ -25,28 +25,14 @@ namespace SMIS.Infrastructure.Server.Extensions
         {
             services.AddDbContext<AppDbContext>((serviceProvider, options) =>
             {
-                var connectionString = AzureSqlConnectionString.Configure(
-                    configuration.GetConnectionString("DefaultConnection") ?? string.Empty);
+                var connectionString = PostgreSqlConnectionString.Configure(
+                    configuration.GetConnectionString("DefaultConnection"));
 
                 var interceptor = serviceProvider.GetRequiredService<AuditInterceptor>();
                 var pkEntityInterceptor = serviceProvider.GetRequiredService<EntityPKInterceptor>();
 
-                if (environment.IsProduction())
-                {
-                    // Production: SQL Server hosted on databaseasp.net
-                    options.UseSqlServer(connectionString)
-                        .AddInterceptors(interceptor, pkEntityInterceptor);
-                }
-                else
-                {
-                    // Development/Staging: SQL Server LocalDB
-                    options.UseSqlServer(connectionString)
-                        .AddInterceptors(interceptor, pkEntityInterceptor).EnableSensitiveDataLogging();
-                }
-
-                // Sensitive-data logging is currently enabled for this context globally.
-                // Keep this line visible because it affects the contents of EF diagnostic logs.
-                options.EnableSensitiveDataLogging(true);
+                options.UseNpgsql(connectionString)
+                    .AddInterceptors(interceptor, pkEntityInterceptor);
             });
             services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<AppDbContext>());
             return services;

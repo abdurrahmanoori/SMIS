@@ -38,7 +38,7 @@ public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
                                    $"Connection string 'DefaultConnection' not found in appsettings.{environment}.json");
 
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
-        optionsBuilder.UseSqlServer(AzureSqlConnectionString.Configure(connectionString));
+        optionsBuilder.UseNpgsql(PostgreSqlConnectionString.Configure(connectionString));
 
         // ICurrentUser is not available at design-time; null is safe here
         // since EF tooling only uses the DbContext for schema/migration purposes.

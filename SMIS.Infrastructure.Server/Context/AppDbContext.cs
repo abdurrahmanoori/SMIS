@@ -12,6 +12,7 @@ using SMIS.Domain.Entities.Localization;
 using SMIS.Domain.Entities.LocationEntities;
 using System.Reflection;
 using SMIS.Application.Services;
+using SMIS.Domain.Services;
 
 namespace SMIS.Infrastructure.Server.Context;
 
@@ -51,6 +52,21 @@ public partial class AppDbContext : IdentityDbContext<ApplicationUser, Applicati
                 modelBuilder.Entity(entityType.ClrType)
                     .Property(nameof(BaseEntity.LastModifiedUtc))
                     .HasConversion(converter);
+            }
+
+            if (Database.IsNpgsql())
+            {
+                // PostgreSQL timestamptz requires UTC values. Use the existing SMIS UTC convention.
+                var utcConverter = new ValueConverter<DateTime, DateTime>(
+                    value => DateTimeService.NormalizeUtc(value),
+                    value => value);
+                foreach (var property in entityType.GetProperties())
+                {
+                    if (property.Name != nameof(BaseEntity.LastModifiedUtc)
+                        && (Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType) == typeof(DateTime)
+                        && property.GetValueConverter() == null)
+                        property.SetValueConverter(utcConverter);
+                }
             }
         }
 

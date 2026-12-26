@@ -28,12 +28,12 @@ namespace SMIS.Infrastructure.Server.EntityConfigurations
 
             builder.HasIndex(u => u.Name)
                 .IsUnique()
-                .HasFilter("[IsDeleted] = 0")
+                .HasFilter("NOT \"IsDeleted\"")
                 .HasDatabaseName("UX_UnitOfMeasure_Name_Active");
 
             builder.HasIndex(u => u.Symbol)
                 .IsUnique()
-                .HasFilter("[IsDeleted] = 0 AND [Symbol] IS NOT NULL")
+                .HasFilter("NOT \"IsDeleted\" AND \"Symbol\" IS NOT NULL")
                 .HasDatabaseName("UX_UnitOfMeasure_Symbol_Active");
         }
     }

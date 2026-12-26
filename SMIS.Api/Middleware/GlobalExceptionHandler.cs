@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using SMIS.Api.Errors;
 using SMIS.Application.Common.Exceptions;
 using SMIS.Application.Common.Response;
@@ -89,6 +90,10 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
         DbUpdateException exception
     )
     {
+        if (exception.InnerException is PostgresException postgresException)
+            return postgresException.SqlState is PostgresErrorCodes.UniqueViolation
+                or PostgresErrorCodes.ForeignKeyViolation;
+
         var message = exception.InnerException?.Message ?? exception.Message;
 
         return message.Contains("FOREIGN KEY constraint failed", StringComparison.OrdinalIgnoreCase)

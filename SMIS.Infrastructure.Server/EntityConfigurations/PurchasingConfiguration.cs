@@ -27,7 +27,7 @@ public sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
 
         builder.HasIndex(supplier => new { supplier.ShopId, supplier.Name })
             .IsUnique()
-            .HasFilter("[IsDeleted] = 0")
+            .HasFilter("NOT \"IsDeleted\"")
             .HasDatabaseName("UX_Supplier_ShopId_Name_Active");
     }
 }
