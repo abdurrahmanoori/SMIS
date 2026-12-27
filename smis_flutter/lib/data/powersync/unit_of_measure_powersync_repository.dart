@@ -79,6 +79,7 @@ class UnitOfMeasurePowerSyncRepository extends PowerSyncRepositorySupport {
     final normalized = draft.normalized();
     final db = await database;
     final id = _idGenerator();
+    await _checkDuplicate(id, normalized);
     await db.execute(
       'INSERT INTO unit_of_measure(id, name, symbol, description, '
       'last_modified_utc) VALUES (?, ?, ?, ?, ?)',
@@ -102,6 +103,7 @@ class UnitOfMeasurePowerSyncRepository extends PowerSyncRepositorySupport {
         null) {
       throw const LocalStorageException('Unit of measurement was not found.');
     }
+    await _checkDuplicate(id, normalized);
     await db.execute(
       'UPDATE unit_of_measure SET name = ?, symbol = ?, description = ?, '
       'last_modified_utc = ? WHERE id = ?',
@@ -114,6 +116,26 @@ class UnitOfMeasurePowerSyncRepository extends PowerSyncRepositorySupport {
       ],
     );
     return _byId(id);
+  }
+
+  Future<void> _checkDuplicate(String id, UnitOfMeasureDraft draft) async {
+    final db = await database;
+    if (await db.getOptional(
+          'SELECT id FROM unit_of_measure WHERE id != ? AND name = ? LIMIT 1',
+          [id, draft.name],
+        ) != null) {
+      throw const ValidationException(
+        'An active unit of measurement with this name already exists.',
+      );
+    }
+    if (await db.getOptional(
+          'SELECT id FROM unit_of_measure WHERE id != ? AND symbol = ? LIMIT 1',
+          [id, draft.symbol],
+        ) != null) {
+      throw const ValidationException(
+        'An active unit of measurement with this symbol already exists.',
+      );
+    }
   }
 
   Future<void> delete(String id) async {

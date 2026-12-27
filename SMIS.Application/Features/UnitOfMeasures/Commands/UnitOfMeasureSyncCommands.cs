@@ -45,6 +45,9 @@ internal sealed class
         {
             if (modified <= unit.GetConflictModifiedUtc())
                 return Result<UnitOfMeasureDto>.Success(unit.ToDto());
+            var conflict = await UnitOfMeasureCommandRules.CheckDuplicateAsync(
+                _db, id, request.Dto.Name, request.Dto.Symbol, cancellationToken);
+            if (conflict is not null) return conflict;
             UnitOfMeasureCommandRules.Apply(unit, request.Dto.Name, request.Dto.Symbol, request.Dto.Description);
             unit.SetClientModificationMetadata(modified);
             unit.Restore();
@@ -52,6 +55,9 @@ internal sealed class
             return Result<UnitOfMeasureDto>.Success(unit.ToDto());
         }
 
+        var duplicate = await UnitOfMeasureCommandRules.CheckDuplicateAsync(
+            _db, id, request.Dto.Name, request.Dto.Symbol, cancellationToken);
+        if (duplicate is not null) return duplicate;
         unit = UnitOfMeasureCommandRules.Create(request.Dto.Name, request.Dto.Symbol, request.Dto.Description);
         unit.Id = id;
         unit.SetClientModificationMetadata(modified);
@@ -87,6 +93,9 @@ internal sealed class
         var modified = DateTimeService.NormalizeUtc(request.Dto.ClientModifiedDate);
         if (modified <= unit.GetConflictModifiedUtc())
             return Result<UnitOfMeasureDto>.Success(unit.ToDto());
+        var conflict = await UnitOfMeasureCommandRules.CheckDuplicateAsync(
+            _db, id, request.Dto.Name, request.Dto.Symbol, cancellationToken);
+        if (conflict is not null) return conflict;
         UnitOfMeasureCommandRules.Apply(unit, request.Dto.Name, request.Dto.Symbol, request.Dto.Description);
         unit.SetClientModificationMetadata(modified);
         unit.Restore();

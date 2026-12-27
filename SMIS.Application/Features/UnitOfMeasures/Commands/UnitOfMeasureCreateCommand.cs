@@ -36,6 +36,10 @@ namespace SMIS.Application.Features.UnitOfMeasures.Commands
                 dto.Symbol,
                 dto.Description);
 
+            var conflict = await UnitOfMeasureCommandRules.CheckDuplicateAsync(
+                _db, entity.Id, entity.Name, entity.Symbol, cancellationToken);
+            if (conflict is not null) return conflict;
+
             await _unitOfMeasureRepository.AddAsync(entity);
             await _db.SaveChangesAsync(cancellationToken);
 

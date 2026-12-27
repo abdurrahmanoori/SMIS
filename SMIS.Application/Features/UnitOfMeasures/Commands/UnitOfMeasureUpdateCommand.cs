@@ -37,6 +37,9 @@ namespace SMIS.Application.Features.UnitOfMeasures.Commands
             }
 
             var input = request.UnitOfMeasureCreateDto;
+            var conflict = await UnitOfMeasureCommandRules.CheckDuplicateAsync(
+                _db, entity.Id, input.Name, input.Symbol, cancellationToken);
+            if (conflict is not null) return conflict;
             UnitOfMeasureCommandRules.Apply(
                 entity,
                 input.Name,
